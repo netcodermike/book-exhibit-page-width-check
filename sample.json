@@ -1,0 +1,23 @@
+{
+  "displayWidthCm": 30,
+  "books": [
+    {
+      "title": "Coastal Atlas",
+      "leftWidthCm": 15,
+      "rightWidthCm": 25,
+      "openingDegrees": 120
+    },
+    {
+      "title": "Pocket Field Notes",
+      "leftWidthCm": 11,
+      "rightWidthCm": 12,
+      "openingDegrees": 180
+    },
+    {
+      "title": "Gardener Sketchbook",
+      "leftWidthCm": 14,
+      "rightWidthCm": 17,
+      "openingDegrees": 90
+    }
+  ]
+}
