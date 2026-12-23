@@ -6,6 +6,7 @@ try
         throw new ArgumentException("Pass one path to a JSON input file, such as sample.json.");
     string path = Path.GetFullPath(args[0]);
     using var data = JsonDocument.Parse(File.ReadAllText(path));
+    CheckFields(data.RootElement);
     Console.WriteLine(JsonSerializer.Serialize(
         Analyze(data.RootElement),
         new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
@@ -27,6 +28,23 @@ static string RequiredText(JsonElement item, string property)
     return value;
 }
 
+static void CheckFields(JsonElement node)
+{
+    if (node.ValueKind == JsonValueKind.Array)
+    {
+        foreach (var item in node.EnumerateArray()) CheckFields(item);
+    }
+    else if (node.ValueKind == JsonValueKind.Object)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in node.EnumerateObject())
+        {
+            if (!keys.Add(field.Name)) throw new ArgumentException($"Duplicate field: {field.Name}");
+            CheckFields(field.Value);
+        }
+    }
+}
+
 static object Analyze(JsonElement input)
 {
     double openingWidth = input.GetProperty("displayWidthCm").GetDouble();
@@ -34,6 +52,7 @@ static object Analyze(JsonElement input)
         throw new ArgumentException("displayWidthCm must be finite and greater than zero.");
 
     var ids = new HashSet<string>(StringComparer.Ordinal);
+    double widest = 0;
     var displays = new List<object>();
     int withinLimitCount = 0;
     foreach (JsonElement book in input.GetProperty("books").EnumerateArray())
@@ -60,6 +79,7 @@ static object Analyze(JsonElement input)
         if (withinLimit)
             withinLimitCount++;
 
+        widest = Math.Max(widest, width);
         displays.Add(new
         {
             Title = title,
@@ -71,5 +91,5 @@ static object Analyze(JsonElement input)
         });
     }
 
-    return new { DisplayWidthCm = openingWidth, WithinLimitCount = withinLimitCount, BookCount = displays.Count, Books = displays };
+    return new { MinimumDisplayWidthCm = widest, DisplayWidthCm = openingWidth, WithinLimitCount = withinLimitCount, BookCount = displays.Count, Books = displays };
 }

@@ -26,3 +26,9 @@ The synthetic model ignores binding thickness, page curvature, and support hardw
 
 After building, run `python check.py` with Python 3.11 or newer.
 The checks cover the sample, edge cases, and invalid inputs.
+
+## Report field `minimumDisplayWidthCm`
+
+Widest projected book opening at the specified angles, in centimeters. Zero for no books.
+
+Every JSON object must have unique field names, including nested records.
